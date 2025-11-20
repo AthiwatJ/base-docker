@@ -1,18 +1,30 @@
 version: '3.9'
 
 services:
-  db:
-    image: mysql:8.0
+  postgres:
+    image: postgres:latest
+    container_name: postgres
     environment:
-      MYSQL_ROOT_PASSWORD: rootpass
-      MYSQL_DATABASE: mydb
+      POSTGRES_DB: SUPERDB
+      POSTGRES_USER: SUPERDB
+      POSTGRES_PASSWORD: SUPERDB
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
     ports:
-      - "3306:3306"
+      - "9090:9090"
+    restart: unless-stopped
 
-  phpmyadmin:
-    image: phpmyadmin/phpmyadmin
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pgadmin
     environment:
-      PMA_HOST: db
-      MYSQL_ROOT_PASSWORD: rootpass
+      PGADMIN_DEFAULT_EMAIL: SUPERDB@SUPERDB.com
+      PGADMIN_DEFAULT_PASSWORD: SUPERDB
     ports:
-      - "8080:80"
+      - "5050:80"
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
